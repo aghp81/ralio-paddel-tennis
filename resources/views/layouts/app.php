@@ -31,8 +31,16 @@
         </div>
 
         <div class="nav-actions">
-            <a class="login-link d-none d-sm-inline-flex" href="#login">ورود</a>
-            <a class="btn btn-lime btn-sm px-3" href="#signup">شروع کن <span aria-hidden="true">←</span></a>
+            <?php if (\App\Core\Auth::check()): ?>
+                <a class="login-link d-none d-sm-inline-flex" href="/dashboard">داشبورد</a>
+                <form method="post" action="/logout" class="d-inline-flex">
+                    <input type="hidden" name="_token" value="<?= htmlspecialchars(\App\Core\Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                    <button class="btn btn-lime btn-sm px-3" type="submit">خروج</button>
+                </form>
+            <?php else: ?>
+                <a class="login-link d-none d-sm-inline-flex" href="/login">ورود</a>
+                <a class="btn btn-lime btn-sm px-3" href="/register">شروع کن <span aria-hidden="true">←</span></a>
+            <?php endif; ?>
         </div>
     </div>
 </nav>

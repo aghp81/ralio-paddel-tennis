@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Core\Database;
+use PDO;
+
+final class UserRepository
+{
+    public function findByLogin(string $login): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT u.*, p.display_name
+             FROM users u
+             LEFT JOIN user_profiles p ON p.user_id = u.id
+             WHERE u.phone = :login OR u.email = :login
+             LIMIT 1',
+        );
+        $statement->execute(['login' => $login]);
+        $user = $statement->fetch();
+
+        return is_array($user) ? $user : null;
+    }
+
+    public function findByPhone(string $phone): ?array
+    {
+        $statement = Database::connection()->prepare('SELECT * FROM users WHERE phone = :phone LIMIT 1');
+        $statement->execute(['phone' => $phone]);
+        $user = $statement->fetch();
+
+        return is_array($user) ? $user : null;
+    }
+
+    public function findByEmail(string $email): ?array
+    {
+        $statement = Database::connection()->prepare('SELECT * FROM users WHERE email = :email LIMIT 1');
+        $statement->execute(['email' => $email]);
+        $user = $statement->fetch();
+
+        return is_array($user) ? $user : null;
+    }
+
+    public function findById(string $id): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT u.id, u.phone, u.email, u.status, u.created_at, p.display_name
+             FROM users u
+             LEFT JOIN user_profiles p ON p.user_id = u.id
+             WHERE u.id = :id
+             LIMIT 1',
+        );
+        $statement->execute(['id' => $id]);
+        $user = $statement->fetch();
+
+        return is_array($user) ? $user : null;
+    }
+
+    public function create(string $phone, ?string $email, string $displayName, string $passwordHash): array
+    {
+        $connection = Database::connection();
+        $userId = self::uuid();
+
+        $connection->beginTransaction();
+
+        try {
+            $userStatement = $connection->prepare(
+                'INSERT INTO users (id, phone, email, password_hash, status)
+                 VALUES (:id, :phone, :email, :password_hash, :status)',
+            );
+            $userStatement->execute([
+                'id' => $userId,
+                'phone' => $phone,
+                'email' => $email !== '' ? $email : null,
+                'password_hash' => $passwordHash,
+                'status' => 'active',
+            ]);
+
+            $profileStatement = $connection->prepare(
+                'INSERT INTO user_profiles (user_id, display_name)
+                 VALUES (:user_id, :display_name)',
+            );
+            $profileStatement->execute([
+                'user_id' => $userId,
+                'display_name' => $displayName,
+            ]);
+
+            $roleStatement = $connection->prepare('SELECT id FROM roles WHERE code = :code LIMIT 1');
+            $roleStatement->execute(['code' => 'player']);
+            $roleId = $roleStatement->fetchColumn();
+
+            if (is_string($roleId) && $roleId !== '') {
+                $userRoleStatement = $connection->prepare(
+                    'INSERT INTO user_roles (user_id, role_id) VALUES (:user_id, :role_id)',
+                );
+                $userRoleStatement->execute(['user_id' => $userId, 'role_id' => $roleId]);
+            }
+
+            $connection->commit();
+
+            return [
+                'id' => $userId,
+                'phone' => $phone,
+                'email' => $email,
+                'display_name' => $displayName,
+                'status' => 'active',
+            ];
+        } catch (\Throwable $exception) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    private static function uuid(): string
+    {
+        $data = random_bytes(16);
+        $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+        $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+    }
+}

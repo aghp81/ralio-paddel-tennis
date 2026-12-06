@@ -27,6 +27,11 @@ final class Response
         );
     }
 
+    public static function redirect(string $location, int $status = 302): self
+    {
+        return new self('', $status, ['Location' => $location]);
+    }
+
     public static function notFound(string $message = 'Page not found'): self
     {
         return self::json(['message' => $message], 404);
