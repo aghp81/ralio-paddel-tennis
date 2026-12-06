@@ -1,0 +1,53 @@
+# معماری نسخه اولیه Ralio
+
+## هدف
+
+این نسخه با PHP و MySQL برای وب ساخته می‌شود، اما API از ابتدا بخشی مستقل از برنامه است تا اپلیکیشن Android و iOS بعداً بدون بازنویسی منطق کسب‌وکار به آن متصل شوند.
+
+## اصول
+
+- وب و موبایل فقط از API نسخه‌بندی‌شده استفاده می‌کنند.
+- منطق کسب‌وکار داخل Controllerها نوشته نمی‌شود؛ هر قابلیت در ماژول مستقل قرار می‌گیرد.
+- دیتابیس MySQL با Migrationهای نسخه‌بندی‌شده مدیریت می‌شود.
+- شناسه‌های اصلی UUID یا شناسه‌های پایدار هستند و در API افشا می‌شوند.
+- زمان‌ها در UTC ذخیره و در رابط کاربری به منطقه زمانی کاربر نمایش داده می‌شوند.
+- مبلغ‌ها به‌صورت عدد صحیح و همراه با واحد پول ذخیره می‌شوند.
+- اطلاعات مالی و رزرو دارای Audit Log هستند.
+- فایل‌های رسانه‌ای خارج از دیتابیس نگهداری و فقط metadata آن‌ها ذخیره می‌شود.
+
+## ساختار لایه‌ای
+
+```text
+Presentation: routes, controllers, views, API resources
+Application: use cases and validation
+Domain: business rules and entities
+Infrastructure: PDO repositories, storage, notifications
+```
+
+## ماژول‌های آینده
+
+```text
+Identity
+Users
+Sports
+Clubs
+Courts
+Booking
+Payments
+Matchmaking
+Coaches
+Competitions
+Social
+Content
+Notifications
+```
+
+در نسخه اول، فقط هسته HTTP، صفحه اصلی و health endpoint ساخته شده است. در مرحله بعد، Migrationهای MySQL و ماژول Identity/Users اضافه می‌شوند.
+
+## قرارداد API اولیه
+
+```text
+GET /api/v1/health
+```
+
+تمام endpointهای آینده باید زیر `/api/v1` قرار بگیرند. تغییرات ناسازگار باید در نسخه جدید API ارائه شوند.
