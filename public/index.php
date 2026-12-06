@@ -2,6 +2,17 @@
 
 declare(strict_types=1);
 
+// Let PHP's built-in server serve existing assets directly.
+// Without this guard, the front controller would turn CSS/JS/image requests into 404 responses.
+if (PHP_SAPI === 'cli-server') {
+    $requestedPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $requestedFile = __DIR__ . DIRECTORY_SEPARATOR . ltrim($requestedPath, '/\\');
+
+    if (is_file($requestedFile)) {
+        return false;
+    }
+}
+
 require_once dirname(__DIR__) . '/bootstrap/autoload.php';
 
 use App\Core\Request;
