@@ -8,26 +8,45 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle ?? 'Ralio', ENT_QUOTES, 'UTF-8') ?></title>
+    <meta name="description" content="Ralio؛ برای پیدا کردن زمین، هم‌بازی، مربی و مسابقات پدل و تنیس.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <style>
-        body { background: #f7f8fa; }
-        .hero { background: linear-gradient(135deg, #12372a, #2e7d5b); color: #fff; }
-        .feature-card { height: 100%; border: 0; box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,.06); }
-    </style>
+    <link rel="stylesheet" href="/assets/css/app.css">
 </head>
-<body>
-<nav class="navbar navbar-expand-lg bg-white border-bottom">
-    <div class="container py-2">
-        <a class="navbar-brand fw-bold text-success" href="/">Ralio</a>
-        <span class="text-secondary small">پدل و تنیس ایران</span>
+<body class="ralio-page">
+<nav class="ralio-nav">
+    <div class="container nav-inner">
+        <a class="brand-lockup" href="/" aria-label="Ralio">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span class="brand-word">Ralio</span>
+        </a>
+
+        <div class="nav-links d-none d-lg-flex">
+            <a href="#booking">رزرو زمین</a>
+            <a href="#services">خدمات</a>
+            <a href="#how-it-works">چطور کار می‌کند؟</a>
+            <a href="#magazine">مجله</a>
+        </div>
+
+        <div class="nav-actions">
+            <a class="login-link d-none d-sm-inline-flex" href="#login">ورود</a>
+            <a class="btn btn-lime btn-sm px-3" href="#signup">شروع کن <span aria-hidden="true">←</span></a>
+        </div>
     </div>
 </nav>
 
 <?= $content ?>
 
-<footer class="border-top bg-white mt-5 py-4">
-    <div class="container text-center text-secondary small">
-        نسخه اولیه پلتفرم Ralio — آماده توسعه وب و اپلیکیشن موبایل
+<footer class="ralio-footer">
+    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <div class="brand-lockup brand-lockup--footer">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span class="brand-word">Ralio</span>
+        </div>
+        <div class="footer-copy">Find <span>•</span> Match <span>•</span> Play</div>
+        <div class="footer-copy">© <?= date('Y') ?> Ralio</div>
     </div>
 </footer>
 </body>
