@@ -15,10 +15,10 @@ final class UserRepository
             'SELECT u.*, p.display_name
              FROM users u
              LEFT JOIN user_profiles p ON p.user_id = u.id
-             WHERE u.phone = :login OR u.email = :login
+             WHERE u.phone = :phone OR u.email = :email
              LIMIT 1',
         );
-        $statement->execute(['login' => $login]);
+        $statement->execute(['phone' => $login, 'email' => $login]);
         $user = $statement->fetch();
 
         return is_array($user) ? $user : null;
