@@ -32,6 +32,7 @@
 
         <div class="nav-actions">
             <?php if (\App\Core\Auth::check()): ?>
+                <?php if (\App\Core\Auth::hasPermission('user.manage')): ?><a class="login-link d-none d-sm-inline-flex" href="/admin">مدیریت</a><?php endif; ?>
                 <a class="login-link d-none d-sm-inline-flex" href="/dashboard">داشبورد</a>
                 <form method="post" action="/logout" class="d-inline-flex">
                     <input type="hidden" name="_token" value="<?= htmlspecialchars(\App\Core\Session::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">

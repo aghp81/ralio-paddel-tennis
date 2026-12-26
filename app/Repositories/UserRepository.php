@@ -164,6 +164,52 @@ final class UserRepository
         return $statement->fetchColumn() !== false;
     }
 
+    /** Return users and their roles for the protected admin user-management page. */
+    public function adminList(): array
+    {
+        $rows = Database::connection()->query(
+            'SELECT u.id, u.phone, u.email, u.status, u.created_at,
+                    p.display_name,
+                    GROUP_CONCAT(r.code ORDER BY r.code SEPARATOR ",") AS role_codes,
+                    GROUP_CONCAT(r.title ORDER BY r.title SEPARATOR "، ") AS role_titles
+             FROM users u
+             LEFT JOIN user_profiles p ON p.user_id = u.id
+             LEFT JOIN user_roles ur ON ur.user_id = u.id
+             LEFT JOIN roles r ON r.id = ur.role_id
+             GROUP BY u.id, u.phone, u.email, u.status, u.created_at, p.display_name
+             ORDER BY u.created_at DESC',
+        )->fetchAll();
+
+        return is_array($rows) ? $rows : [];
+    }
+
+    public function countAll(): int
+    {
+        return (int)Database::connection()->query('SELECT COUNT(*) FROM users')->fetchColumn();
+    }
+
+    public function countByStatus(string $status): int
+    {
+        $statement = Database::connection()->prepare('SELECT COUNT(*) FROM users WHERE status = :status');
+        $statement->execute(['status' => $status]);
+
+        return (int)$statement->fetchColumn();
+    }
+
+    public function countPendingCoaches(): int
+    {
+        return (int)Database::connection()->query(
+            "SELECT COUNT(*) FROM coach_profiles WHERE verification_status = 'pending'",
+        )->fetchColumn();
+    }
+
+    public function countPendingClubs(): int
+    {
+        return (int)Database::connection()->query(
+            "SELECT COUNT(*) FROM clubs WHERE status = 'pending'",
+        )->fetchColumn();
+    }
+
     private static function uuid(): string
     {
         $data = random_bytes(16);

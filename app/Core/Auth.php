@@ -49,4 +49,36 @@ final class Auth
 
         return $statement->fetchColumn() !== false;
     }
+
+    public static function hasAnyRole(array $roles): bool
+    {
+        foreach ($roles as $role) {
+            if (self::hasRole((string)$role)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function hasPermission(string $permission): bool
+    {
+        $userId = self::id();
+
+        if ($userId === null) {
+            return false;
+        }
+
+        $statement = Database::connection()->prepare(
+            'SELECT 1
+             FROM permissions p
+             INNER JOIN role_permissions rp ON rp.permission_id = p.id
+             INNER JOIN user_roles ur ON ur.role_id = rp.role_id
+             WHERE ur.user_id = :user_id AND p.code = :permission
+             LIMIT 1',
+        );
+        $statement->execute(['user_id' => $userId, 'permission' => $permission]);
+
+        return $statement->fetchColumn() !== false;
+    }
 }

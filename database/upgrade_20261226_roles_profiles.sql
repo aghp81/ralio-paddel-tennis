@@ -4,6 +4,23 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    actor_user_id CHAR(36) NULL,
+    action VARCHAR(100) NOT NULL,
+    entity_type VARCHAR(80) NOT NULL,
+    entity_id CHAR(36) NULL,
+    metadata JSON NULL,
+    ip_address VARCHAR(45) NULL,
+    user_agent VARCHAR(500) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_upgrade_audit_actor (actor_user_id),
+    KEY idx_upgrade_audit_action (action),
+    KEY idx_upgrade_audit_created_at (created_at),
+    CONSTRAINT fk_upgrade_audit_actor FOREIGN KEY (actor_user_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS permissions (
     id CHAR(36) NOT NULL,
     code VARCHAR(80) NOT NULL,
