@@ -134,6 +134,14 @@ JOIN permissions p ON (
     (r.code IN ('admin', 'super_admin'))
 );
 
+-- Preserve existing users from the previous schema by giving player accounts
+-- their new role-specific profile with default values.
+INSERT IGNORE INTO player_profiles (user_id)
+SELECT ur.user_id
+FROM user_roles ur
+INNER JOIN roles r ON r.id = ur.role_id
+WHERE r.code = 'player';
+
 INSERT IGNORE INTO schema_migrations (migration) VALUES ('20261226_000002_roles_and_profiles');
 
 SET FOREIGN_KEY_CHECKS = 1;

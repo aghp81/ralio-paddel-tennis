@@ -64,6 +64,8 @@ final class UserRepository
         $connection = Database::connection();
         $userId = self::uuid();
 
+        // User, public profile, player profile and initial role must be created atomically.
+        // If any insert fails, the transaction prevents a partially-created account.
         $connection->beginTransaction();
 
         try {
@@ -88,6 +90,8 @@ final class UserRepository
                 'display_name' => $displayName,
             ]);
 
+            // Every new account starts as a player. Privileged roles are assigned later
+            // through an admin flow and are never accepted from public registration.
             $playerProfileStatement = $connection->prepare(
                 'INSERT INTO player_profiles (user_id) VALUES (:user_id)',
             );

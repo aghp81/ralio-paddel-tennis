@@ -81,6 +81,8 @@ final class ProfileController
             return Response::redirect('/profile');
         }
 
+        // Keep the public profile update separate from role-specific profile data.
+        // Coach, club and organizer forms will update their own tables later.
         $this->users->updateProfile($userId, $displayName, $bio !== '' ? $bio : null, $cityId !== '' ? $cityId : null);
         Session::flash('profile_success', 'پروفایل شما با موفقیت به‌روزرسانی شد.');
 

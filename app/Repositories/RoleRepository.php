@@ -8,6 +8,7 @@ use App\Core\Database;
 
 final class RoleRepository
 {
+    /** Return the roles assigned to a user for display and authorization decisions. */
     public function forUser(string $userId): array
     {
         $statement = Database::connection()->prepare(
@@ -23,6 +24,7 @@ final class RoleRepository
         return is_array($roles) ? $roles : [];
     }
 
+    /** Return distinct permissions inherited through all assigned roles. */
     public function permissionsForUser(string $userId): array
     {
         $statement = Database::connection()->prepare(

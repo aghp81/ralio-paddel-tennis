@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS roles (
     UNIQUE KEY uq_roles_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- RBAC: permissions are separate from roles so access can grow without changing users.
 CREATE TABLE IF NOT EXISTS permissions (
     id CHAR(36) NOT NULL,
     code VARCHAR(80) NOT NULL,
@@ -116,6 +117,7 @@ CREATE TABLE IF NOT EXISTS user_sports (
     CONSTRAINT fk_user_sports_sport FOREIGN KEY (sport_id) REFERENCES sports (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Common identity data lives in user_profiles; these tables hold role-specific data.
 CREATE TABLE IF NOT EXISTS player_profiles (
     user_id CHAR(36) NOT NULL,
     preferred_hand VARCHAR(20) NULL,
@@ -197,6 +199,7 @@ CREATE TABLE IF NOT EXISTS club_members (
     CONSTRAINT fk_club_members_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Seed the initial role catalog. New users are assigned player in UserRepository.
 INSERT IGNORE INTO roles (id, code, title) VALUES
     ('11111111-1111-4111-8111-111111111111', 'player', 'بازیکن'),
     ('22222222-2222-4222-8222-222222222222', 'coach', 'مربی'),
