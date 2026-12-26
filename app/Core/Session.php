@@ -12,6 +12,16 @@ final class Session
             return;
         }
 
+        $sessionPath = dirname(__DIR__, 2) . '/storage/sessions';
+
+        if (!is_dir($sessionPath)) {
+            mkdir($sessionPath, 0700, true);
+        }
+
+        if (is_dir($sessionPath) && is_writable($sessionPath)) {
+            session_save_path($sessionPath);
+        }
+
         session_name('ralio_session');
         session_set_cookie_params([
             'httponly' => true,

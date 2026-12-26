@@ -16,6 +16,10 @@ ob_start();
                 <button class="btn btn-outline-light" type="submit">خروج</button>
             </form>
         </div>
+        <div class="dashboard-role-row">
+            <?php foreach (($roles ?? []) as $role): ?><span class="role-pill"><i></i><?= htmlspecialchars((string)$role['title'], ENT_QUOTES, 'UTF-8') ?></span><?php endforeach; ?>
+            <a class="profile-shortcut" href="/profile">ویرایش پروفایل ←</a>
+        </div>
         <div class="dashboard-grid">
             <article class="dashboard-tile dashboard-tile--lime"><span>⌂</span><h2>رزرو زمین</h2><p>زمین پدل یا تنیس پیدا کن.</p><a href="/#booking">شروع کن ←</a></article>
             <article class="dashboard-tile"><span>♧</span><h2>هم‌بازی</h2><p>با بازیکن هم‌سطح مچ شو.</p><a href="/#services">مشاهده ←</a></article>

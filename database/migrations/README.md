@@ -17,3 +17,9 @@ database/install.sql
 ```
 
 این فایل شامل `CREATE DATABASE` یا `DROP TABLE` نیست تا روی دسترسی‌های محدود هاست هم قابل استفاده باشد.
+
+اگر دیتابیس نسخه قبلی را قبلاً Import کرده‌اید، به‌جای نصب مجدد، فایل زیر را روی همان دیتابیس Import کنید:
+
+```text
+database/upgrade_20261226_roles_profiles.sql
+```

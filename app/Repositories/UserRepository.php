@@ -45,9 +45,11 @@ final class UserRepository
     public function findById(string $id): ?array
     {
         $statement = Database::connection()->prepare(
-            'SELECT u.id, u.phone, u.email, u.status, u.created_at, p.display_name
+            'SELECT u.id, u.phone, u.email, u.status, u.created_at,
+                    p.display_name, p.bio, p.city_id, c.name_fa AS city_name
              FROM users u
              LEFT JOIN user_profiles p ON p.user_id = u.id
+             LEFT JOIN cities c ON c.id = p.city_id
              WHERE u.id = :id
              LIMIT 1',
         );
@@ -86,6 +88,11 @@ final class UserRepository
                 'display_name' => $displayName,
             ]);
 
+            $playerProfileStatement = $connection->prepare(
+                'INSERT INTO player_profiles (user_id) VALUES (:user_id)',
+            );
+            $playerProfileStatement->execute(['user_id' => $userId]);
+
             $roleStatement = $connection->prepare('SELECT id FROM roles WHERE code = :code LIMIT 1');
             $roleStatement->execute(['code' => 'player']);
             $roleId = $roleStatement->fetchColumn();
@@ -113,6 +120,44 @@ final class UserRepository
 
             throw $exception;
         }
+    }
+
+    public function updateProfile(string $userId, string $displayName, ?string $bio, ?string $cityId): void
+    {
+        $statement = Database::connection()->prepare(
+            'INSERT INTO user_profiles (user_id, display_name, bio, city_id)
+             VALUES (:user_id, :display_name, :bio, :city_id)
+             ON DUPLICATE KEY UPDATE
+                display_name = VALUES(display_name),
+                bio = VALUES(bio),
+                city_id = VALUES(city_id)',
+        );
+        $statement->execute([
+            'user_id' => $userId,
+            'display_name' => $displayName,
+            'bio' => $bio,
+            'city_id' => $cityId,
+        ]);
+    }
+
+    public function activeCities(): array
+    {
+        $statement = Database::connection()->query(
+            'SELECT id, name_fa FROM cities WHERE is_active = 1 ORDER BY name_fa',
+        );
+        $cities = $statement->fetchAll();
+
+        return is_array($cities) ? $cities : [];
+    }
+
+    public function cityExists(string $cityId): bool
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT 1 FROM cities WHERE id = :id AND is_active = 1 LIMIT 1',
+        );
+        $statement->execute(['id' => $cityId]);
+
+        return $statement->fetchColumn() !== false;
     }
 
     private static function uuid(): string

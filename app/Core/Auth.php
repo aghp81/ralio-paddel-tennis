@@ -29,4 +29,24 @@ final class Auth
 
         return is_string($id) && $id !== '' ? $id : null;
     }
+
+    public static function hasRole(string $role): bool
+    {
+        $userId = self::id();
+
+        if ($userId === null) {
+            return false;
+        }
+
+        $statement = Database::connection()->prepare(
+            'SELECT 1
+             FROM user_roles ur
+             INNER JOIN roles r ON r.id = ur.role_id
+             WHERE ur.user_id = :user_id AND r.code = :role
+             LIMIT 1',
+        );
+        $statement->execute(['user_id' => $userId, 'role' => $role]);
+
+        return $statement->fetchColumn() !== false;
+    }
 }

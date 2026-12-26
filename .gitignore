@@ -2,6 +2,7 @@
 /.env
 /storage/logs/*
 /storage/cache/*
+/storage/sessions/*
 !.gitkeep
 /.phpunit.result.cache
 .idea/

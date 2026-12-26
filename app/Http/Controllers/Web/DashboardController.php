@@ -9,11 +9,15 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 use App\Core\View;
+use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
 
 final class DashboardController
 {
-    public function __construct(private readonly UserRepository $users = new UserRepository())
+    public function __construct(
+        private readonly UserRepository $users = new UserRepository(),
+        private readonly RoleRepository $roles = new RoleRepository(),
+    )
     {
     }
 
@@ -33,6 +37,7 @@ final class DashboardController
         return Response::html(View::render('dashboard', [
             'pageTitle' => 'داشبورد | Ralio',
             'user' => $user,
+            'roles' => $this->roles->forUser((string)Auth::id()),
         ]));
     }
 }
