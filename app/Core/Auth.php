@@ -61,12 +61,28 @@ final class Auth
         return false;
     }
 
+    public static function isAdmin(): bool
+    {
+        return self::hasAnyRole(['admin', 'super_admin']);
+    }
+
     public static function hasPermission(string $permission): bool
     {
         $userId = self::id();
 
         if ($userId === null) {
             return false;
+        }
+
+        // A super admin is the top-level authority. This fallback keeps access
+        // available even if an older database has the role but missed permission seeds.
+        if (self::hasRole('super_admin')) {
+            return true;
+        }
+
+        // Keep the core admin console usable while an older database is being upgraded.
+        if (self::hasRole('admin') && in_array($permission, ['user.manage', 'content.manage', 'admin.manage'], true)) {
+            return true;
         }
 
         $statement = Database::connection()->prepare(

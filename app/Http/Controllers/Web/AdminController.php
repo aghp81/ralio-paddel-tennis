@@ -111,7 +111,7 @@ final class AdminController
             return Response::redirect('/login');
         }
 
-        if (!Auth::hasPermission('user.manage')) {
+        if (!Auth::isAdmin()) {
             return Response::html(View::render('errors.forbidden', [
                 'pageTitle' => 'دسترسی غیرمجاز | Ralio',
             ]), 403);
