@@ -7,15 +7,18 @@ $recentUsers = $recentUsers ?? [];
 <main class="admin-main">
     <div class="container admin-container">
         <div class="admin-heading">
-            <div><div class="section-kicker">مرکز کنترل Ralio</div><h1>داشبورد مدیریت</h1><p>وضعیت کاربران، نقش‌ها و درخواست‌های سیستم را از اینجا کنترل کن.</p></div>
-            <a class="btn btn-lime" href="/admin/users">مدیریت کاربران <span aria-hidden="true">←</span></a>
+            <div class="admin-heading-copy"><div class="section-kicker">مرکز کنترل Ralio</div><h1>داشبورد مدیریت</h1><p>وضعیت کاربران، نقش‌ها و درخواست‌های سیستم را از اینجا کنترل کن.</p></div>
+            <div class="admin-heading-actions">
+                <span class="admin-live-status"><i></i> سیستم فعال</span>
+                <a class="btn btn-lime" href="/admin/users">مدیریت کاربران <span aria-hidden="true">←</span></a>
+            </div>
         </div>
 
         <div class="admin-stat-grid">
-            <article class="admin-stat"><span>کاربران کل</span><strong><?= (int)($stats['users'] ?? 0) ?></strong><small>ثبت‌شده در سیستم</small></article>
-            <article class="admin-stat admin-stat--lime"><span>کاربران فعال</span><strong><?= (int)($stats['active_users'] ?? 0) ?></strong><small>حساب‌های قابل استفاده</small></article>
-            <article class="admin-stat"><span>مربی‌های منتظر تأیید</span><strong><?= (int)($stats['pending_coaches'] ?? 0) ?></strong><small>نیازمند بررسی مدارک</small></article>
-            <article class="admin-stat"><span>باشگاه‌های منتظر تأیید</span><strong><?= (int)($stats['pending_clubs'] ?? 0) ?></strong><small>نیازمند بررسی اطلاعات</small></article>
+            <article class="admin-stat"><div class="admin-stat-icon">♙</div><span>کاربران کل</span><strong><?= (int)($stats['users'] ?? 0) ?></strong><small>ثبت‌شده در سیستم</small></article>
+            <article class="admin-stat admin-stat--lime"><div class="admin-stat-icon">✓</div><span>کاربران فعال</span><strong><?= (int)($stats['active_users'] ?? 0) ?></strong><small>حساب‌های قابل استفاده</small></article>
+            <article class="admin-stat"><div class="admin-stat-icon">◎</div><span>مربی‌های منتظر تأیید</span><strong><?= (int)($stats['pending_coaches'] ?? 0) ?></strong><small>نیازمند بررسی مدارک</small></article>
+            <article class="admin-stat"><div class="admin-stat-icon">⌂</div><span>باشگاه‌های منتظر تأیید</span><strong><?= (int)($stats['pending_clubs'] ?? 0) ?></strong><small>نیازمند بررسی اطلاعات</small></article>
         </div>
 
         <div class="admin-content-grid">

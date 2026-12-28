@@ -1,6 +1,8 @@
 <?php
 /** @var string $pageTitle */
 /** @var string $content */
+$currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$isAdminArea = str_starts_with($currentPath, '/admin');
 ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -15,20 +17,28 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/app.css">
 </head>
-<body class="ralio-page">
-<nav class="ralio-nav">
+<body class="ralio-page<?= $isAdminArea ? ' ralio-admin-page' : '' ?>">
+<nav class="ralio-nav<?= $isAdminArea ? ' ralio-nav--admin' : '' ?>">
     <div class="container nav-inner">
         <a class="brand-lockup" href="/" aria-label="Ralio">
             <span class="brand-mark" aria-hidden="true">R</span>
             <span class="brand-word">Ralio</span>
         </a>
 
-        <div class="nav-links d-none d-lg-flex">
-            <a href="#booking">رزرو زمین</a>
-            <a href="#services">خدمات</a>
-            <a href="#how-it-works">چطور کار می‌کند؟</a>
-            <a href="#magazine">مجله</a>
-        </div>
+        <?php if ($isAdminArea): ?>
+            <div class="admin-nav-links d-none d-md-flex" aria-label="ناوبری مدیریت">
+                <a class="<?= $currentPath === '/admin' ? 'is-active' : '' ?>" href="/admin">نمای کلی</a>
+                <a class="<?= $currentPath === '/admin/users' ? 'is-active' : '' ?>" href="/admin/users">کاربران و نقش‌ها</a>
+            </div>
+            <span class="admin-nav-label d-none d-lg-inline-flex">پنل مدیریت</span>
+        <?php else: ?>
+            <div class="nav-links d-none d-lg-flex">
+                <a href="#booking">رزرو زمین</a>
+                <a href="#services">خدمات</a>
+                <a href="#how-it-works">چطور کار می‌کند؟</a>
+                <a href="#magazine">مجله</a>
+            </div>
+        <?php endif; ?>
 
         <div class="nav-actions">
             <?php if (\App\Core\Auth::check()): ?>
